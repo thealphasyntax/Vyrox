@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VYROX</title>
+  <link rel="icon" type="image/png" href="/static/admin/logo.png">
+  <link rel="stylesheet" href="/static/admin/inter.css">
+  <link rel="stylesheet" href="/static/admin/admin.css">
+</head>
+<body>
+  <div id="dropOverlay" class="drop-overlay hidden" aria-hidden="true">
+    <div class="drop-box">
+      <div class="drop-icon"><i data-lucide="clapperboard"></i></div>
+      <div class="drop-title">Drop files to play</div>
+      <div class="drop-sub">Streams directly from your drive without copying</div>
+    </div>
+  </div>
+
+  <!-- Custom Frameless Title Bar -->
+  <div class="titlebar" role="banner">
+    <div class="file-menu-wrap">
+      <button id="btnFileMenu" class="tb-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="File menu">
+        <span>File</span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+      <div id="fileMenuDropdown" class="popover menu-popover hidden" role="menu" aria-label="File actions">
+        <button class="menu-item" id="menuOpenFile" type="button" role="menuitem"><i data-lucide="file-video"></i><span>Open file...</span></button>
+        <button class="menu-item" id="menuAddFolder" type="button" role="menuitem"><i data-lucide="folder-plus"></i><span>Add folder...</span></button>
+        <button class="menu-item" id="menuAddFromLink" type="button" role="menuitem"><i data-lucide="link"></i><span>Add from link...</span></button>
+        <button class="menu-item" id="menuJoinStream" type="button" role="menuitem"><i data-lucide="radio"></i><span>Join a stream...</span></button>
+        <button class="menu-item" id="menuLibrary" type="button" role="menuitem"><i data-lucide="library"></i><span>Browse library...</span></button>
+        <div class="menu-sep" role="separator"></div>
+        <button class="menu-item" id="menuPlayPause" type="button" role="menuitem"><i data-lucide="play"></i><span>Play or pause</span></button>
+        <button class="menu-item" id="menuEndStream" type="button" role="menuitem"><i data-lucide="square"></i><span>End stream</span></button>
+        <button class="menu-item" id="menuCopyInvite" type="button" role="menuitem"><i data-lucide="copy"></i><span>Copy invite link</span></button>
+        <button class="menu-item" id="menuFullscreenQr" type="button" role="menuitem"><i data-lucide="qr-code"></i><span>Fullscreen QR</span></button>
+        <div class="menu-sep" role="separator"></div>
+        <button class="menu-item" id="menuDataFolder" type="button" role="menuitem"><i data-lucide="folder-open"></i><span>Open data folder</span></button>
+        <button class="menu-item" id="menuLogsFolder" type="button" role="menuitem"><i data-lucide="scroll-text"></i><span>Open logs folder</span></button>
+        <div class="menu-sep" role="separator"></div>
+        <button class="menu-item danger" id="menuQuit" type="button" role="menuitem"><i data-lucide="power"></i><span>Quit VYROX</span></button>
+      </div>
+    </div>
+
+    <div class="tb-drag" id="tbDrag" aria-hidden="true">
+      <span class="tb-title" id="tbWindowTitle">VYROX</span>
+    </div>
+
+    <div class="tb-window-controls">
+      <button id="btnWinMin" class="win-btn" type="button" aria-label="Minimize window"><i data-lucide="minus"></i></button>
+      <button id="btnWinMax" class="win-btn" type="button" aria-label="Maximize or restore window"><i data-lucide="square"></i></button>
+      <button id="btnWinClose" class="win-btn win-close" type="button" aria-label="Close window"><i data-lucide="x"></i></button>
+    </div>
+  </div>
+
+  <!-- 48px App Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <img class="brand-logo" src="/static/admin/logo.png" alt="" width="24" height="24">
+      <span class="brand-name">VYROX</span>
+      <span id="statusBadge" class="status-badge">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusPill">Idle</span>
+      </span>
+    </div>
+
+    <div class="header-right">
+      <button id="btnHeaderJoin" class="btn icon-btn ghost" type="button" title="Join a stream" aria-label="Join a stream"><i data-lucide="radio"></i></button>
+      <button id="btnHeaderDownload" class="btn icon-btn ghost" type="button" title="Add from link" aria-label="Add media from link"><i data-lucide="download"></i></button>
+      <button id="btnCmdPalette" class="btn icon-btn ghost" type="button" title="Command palette (Ctrl+K)" aria-label="Open command palette"><i data-lucide="command"></i></button>
+      <button id="btnLeaveRemote" class="btn secondary hidden" type="button" aria-label="Leave friend's stream"><i data-lucide="log-out"></i><span>Leave stream</span></button>
+      <button id="btnStopStream" class="btn secondary" type="button" aria-label="End stream">End stream</button>
+
+      <div class="invite-anchor">
+        <button id="btnInvite" class="btn primary" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Invite viewers">
+          <i data-lucide="user-plus"></i>
+          <span>Invite</span>
+        </button>
+
+        <!-- Invite Popover -->
+        <div id="invitePopover" class="popover invite-popover hidden" role="dialog" aria-label="Invite viewers">
+          <div class="popover-head">
+            <h3>Invite viewers</h3>
+            <button id="btnCloseInvite" class="btn icon-btn ghost compact" type="button" aria-label="Close invite"><i data-lucide="x"></i></button>
+          </div>
+
+          <div class="invite-qr-wrap">
+            <img id="qrImage" alt="QR code to join room" width="176" height="176">
+          </div>
+
+          <div class="invite-link-row">
+            <input id="shareUrlInput" type="text" readonly aria-label="Invite link">
+            <button id="btnCopyUrl" class="btn secondary" type="button">Copy link</button>
+          </div>
+
+          <div class="invite-action-row">
+            <button id="btnShareLink" class="btn secondary full-w" type="button" aria-label="Share link"><i data-lucide="share-2"></i><span>Share</span></button>
+            <button id="btnFullscreenQr" class="btn secondary full-w" type="button"><i data-lucide="maximize-2"></i><span>Fullscreen QR</span></button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="pin-block">
+            <label class="switch-row">
+              <span>Require PIN</span>
+              <input id="chkPinEnabled" type="checkbox" aria-label="Require PIN">
+            </label>
+            <div class="pin-input-row">
+              <div class="input-with-eye">
+                <input id="txtPinCode" type="password" maxlength="16" placeholder="Room PIN" autocomplete="off" aria-label="Room PIN">
+                <button id="btnTogglePinEye" class="eye-btn" type="button" aria-label="Show or hide PIN"><i data-lucide="eye"></i></button>
+              </div>
+              <button id="btnSavePin" class="btn secondary" type="button">Save PIN</button>
+            </div>
+            <label class="switch-row subtle-row">
+              <span>Include PIN in invite link</span>
+              <input id="chkIncludePin" type="checkbox" aria-label="Include PIN in invite link">
+            </label>
+          </div>
+
+          <details class="adv-accordion" id="inviteAdvDetails">
+            <summary>Advanced</summary>
+            <div class="adv-accordion-body">
+              <label class="field">
+                <span>Network adapter</span>
+                <select id="selAdapter" aria-label="Network adapter"></select>
+              </label>
+
+              <div class="fw-row">
+                <span class="field-lbl">Reachability</span>
+                <div class="fw-chip-group">
+                  <span id="fwBadge" class="fw-chip">Checking</span>
+                  <button id="btnFixFirewall" class="btn secondary compact" type="button">Fix</button>
+                </div>
+              </div>
+
+              <div class="qr-export-row">
+                <button id="btnSaveSvg" class="btn secondary full-w" type="button"><i data-lucide="download"></i><span>Save QR as SVG</span></button>
+                <button id="btnSavePng" class="btn secondary full-w" type="button"><i data-lucide="image"></i><span>Save QR as PNG</span></button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <button id="btnOpenSettings" class="btn icon-btn ghost" type="button" title="Settings" aria-label="Open settings"><i data-lucide="settings"></i></button>
+      <button id="btnToggleSidePanel" class="btn icon-btn ghost" type="button" title="Toggle side panel" aria-label="Toggle side panel"><i data-lucide="panel-right"></i></button>
+    </div>
+  </header>
+
+  <!-- Inline Banners (Port Conflict / Resume Offer) -->
+  <div id="bannerStack" class="banner-stack">
+    <div id="portBanner" class="banner warn hidden">
+      <span id="portBannerText"></span>
+      <button class="btn secondary" id="btnUseSuggestedPort" type="button">Switch port</button>
+    </div>
+    <div id="resumeBanner" class="banner info hidden">
+      <span id="resumeBannerText"></span>
+      <div class="banner-actions">
+        <button class="btn secondary" id="btnResumeLast" type="button">Resume</button>
+        <button class="btn ghost compact" id="btnDismissResume" type="button" aria-label="Dismiss resume offer"><i data-lucide="x"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="workspace" id="workspace">
+    <!-- Left / Main Theater Column -->
+    <main class="theater-col" id="theaterCol">
+      <!-- Theater Stage -->
+      <section class="stage-shell" id="localStage" aria-label="Video theater">
+        <!-- Empty State (shown when nothing is playing and not watching a remote stream) -->
+        <div id="previewLobby" class="empty-stage">
+          <div class="empty-dropzone" id="emptyDropZone">
+            <div class="empty-icon"><i data-lucide="film"></i></div>
+            <h1>Open a video to start streaming</h1>
+            <p class="empty-desc">Drop video or audio files here, pick a folder on your PC, or add media from any link.</p>
+            <div class="empty-actions">
+              <button id="btnHeroOpen" class="btn secondary" type="button"><i data-lucide="file-video"></i><span>Open file</span></button>
+              <button id="btnHeroFolder" class="btn secondary" type="button"><i data-lucide="folder-plus"></i><span>Add folder</span></button>
+              <button id="btnHeroLink" class="btn secondary" type="button"><i data-lucide="link"></i><span>From link</span></button>
+              <button id="btnHeroJoin" class="btn secondary" type="button"><i data-lucide="radio"></i><span>Join stream</span></button>
+            </div>
+          </div>
+
+          <div id="emptyRecentSection" class="empty-recent-section hidden">
+            <div class="section-row">
+              <h2>Recent files</h2>
+              <button id="btnOpenLibFromEmpty" class="btn ghost compact" type="button">Browse library</button>
+            </div>
+            <div id="emptyRecentGrid" class="recent-grid"></div>
+          </div>
+        </div>
+
+        <!-- Local Active Video Box -->
+        <div id="localVideoBox" class="video-box hidden">
+          <video id="previewVideo" autoplay playsinline></video>
+
+          <!-- Auto-hiding Top HUD -->
+          <div id="localTopHud" class="stage-top-hud">
+            <div class="hud-title-wrap">
+              <div id="nowPlayingTitle" class="hud-title">No media loaded</div>
+              <div id="nowPlayingMeta" class="hud-meta"></div>
+            </div>
+            <div class="hud-right">
+              <button id="btnBecomeHost" class="btn secondary compact hidden" type="button">Take control</button>
+              <span id="previewRoleBadge" class="host-badge hidden"><i data-lucide="crown"></i><span>HOST</span></span>
+              <button id="btnExitLocalFs" class="btn secondary compact fs-only" type="button" aria-label="Exit fullscreen"><i data-lucide="minimize-2"></i><span>Exit fullscreen</span></button>
+            </div>
+          </div>
+
+          <div id="localReactionsLayer" class="reactions-layer" aria-hidden="true"></div>
+          <div id="previewSub" class="stage-sub hidden" aria-live="polite"></div>
+
+          <!-- Auto-hiding Bottom Overlay Controls -->
+          <div class="stage-controls" id="localControls">
+            <div class="seek-row">
+              <span id="lblCur" class="time-lbl mono">0:00</span>
+              <input id="seekBar" class="scrubber" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek timeline">
+              <span id="lblDur" class="time-lbl mono">0:00</span>
+            </div>
+
+            <div class="transport-row">
+              <div class="transport-left">
+                <button id="btnPrev" class="btn icon-btn ghost" type="button" title="Previous video" aria-label="Previous video"><i data-lucide="skip-back"></i></button>
+                <button id="btnBack10" class="btn icon-btn ghost" type="button" title="Back 10 seconds" aria-label="Back 10 seconds"><i data-lucide="rotate-ccw"></i></button>
+                <button id="btnPlayPause" class="play-circle" type="button" title="Play or pause (Space)" aria-label="Play or pause"><i data-lucide="play"></i></button>
+                <button id="btnFwd10" class="btn icon-btn ghost" type="button" title="Forward 10 seconds" aria-label="Forward 10 seconds"><i data-lucide="rotate-cw"></i></button>
+                <button id="btnNext" class="btn icon-btn ghost" type="button" title="Next video" aria-label="Next video"><i data-lucide="skip-forward"></i></button>
+
+                <div class="vol-group">
+                  <button id="btnPreviewMute" class="btn icon-btn ghost" type="button" title="Mute or unmute (M)" aria-label="Mute or unmute"><i data-lucide="volume-2"></i></button>
+                  <input id="volLocal" class="vol-slider" type="range" min="0" max="1" step="0.02" value="1" aria-label="Volume">
+                </div>
+              </div>
+
+              <div class="transport-right">
+                <div class="tracks-anchor">
+                  <button id="btnTracksPopover" class="btn secondary compact" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Audio and subtitle tracks">
+                    <i data-lucide="captions"></i>
+                    <span>Tracks</span>
+                  </button>
+                  <div id="tracksPopover" class="popover tracks-popover hidden" role="dialog" aria-label="Audio and subtitle tracks">
+                    <div class="popover-head compact-head">
+                      <h4>Tracks</h4>
+                      <button id="btnCloseTracks" class="btn icon-btn ghost compact" type="button" aria-label="Close tracks"><i data-lucide="x"></i></button>
+                    </div>
+                    <label class="field">
+                      <span>Audio track</span>
+                      <select id="selAudio" aria-label="Audio track"></select>
+                    </label>
+                    <label class="field">
+                      <span>Subtitles</span>
+                      <select id="selSubtitle" aria-label="Subtitles"></select>
+                    </label>
+                  </div>
+                </div>
+
+                <button id="btnLocalPip" class="btn icon-btn ghost" type="button" title="Picture in picture" aria-label="Picture in picture"><i data-lucide="picture-in-picture-2"></i></button>
+                <button id="btnLocalFs" class="btn icon-btn ghost" type="button" title="Fullscreen (F)" aria-label="Toggle fullscreen"><i data-lucide="maximize"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Watch a Friend's Stream Stage (Active when joined via File -> Join a stream...) -->
+        <div id="watchStage" class="video-box hidden">
+          <video id="watchVideo" autoplay playsinline></video>
+          <div id="watchOverlay" class="watch-state-overlay">
+            <div class="empty-icon"><i data-lucide="radio"></i></div>
+            <div id="watchOverlayTitle" class="watch-state-title">Not connected</div>
+            <div id="watchOverlaySub" class="watch-state-sub">Open File &gt; Join a stream to watch another host</div>
+          </div>
+
+          <div id="watchTopHud" class="stage-top-hud">
+            <div class="hud-title-wrap">
+              <div id="watchTitle" class="hud-title">Remote stream</div>
+              <div class="hud-meta"><span id="watchConnPill">Disconnected</span></div>
+            </div>
+            <div class="hud-right">
+              <span id="watchOpenCtrlBadge" class="status-badge hidden">Open controls</span>
+              <span id="watchRoleBadge" class="host-badge"><i data-lucide="user"></i><span>VIEWER</span></span>
+              <span id="watchViewersBadge" class="meta-pill"><i data-lucide="users"></i><span>0</span></span>
+              <button id="btnExitWatchFs" class="btn secondary compact fs-only" type="button" aria-label="Exit fullscreen"><i data-lucide="minimize-2"></i><span>Exit fullscreen</span></button>
+            </div>
+          </div>
+
+          <div id="watchReactionsLayer" class="reactions-layer" aria-hidden="true"></div>
+          <div id="watchSub" class="stage-sub hidden" aria-live="polite"></div>
+
+          <div class="stage-controls" id="watchControls">
+            <div class="seek-row">
+              <span id="watchCur" class="time-lbl mono">0:00</span>
+              <input id="watchSeek" class="scrubber" type="range" min="0" max="100" step="0.1" value="0" aria-label="Remote seek timeline">
+              <span id="watchDur" class="time-lbl mono">0:00</span>
+            </div>
+            <div class="transport-row">
+              <div class="transport-left">
+                <button id="btnWatchBack10" class="btn icon-btn ghost" type="button" aria-label="Back 10 seconds"><i data-lucide="rotate-ccw"></i></button>
+                <button id="btnWatchPlayPause" class="play-circle" type="button" aria-label="Play or pause remote stream"><i data-lucide="play"></i></button>
+                <button id="btnWatchFwd10" class="btn icon-btn ghost" type="button" aria-label="Forward 10 seconds"><i data-lucide="rotate-cw"></i></button>
+                <div class="vol-group">
+                  <button id="btnWatchMute" class="btn icon-btn ghost" type="button" aria-label="Mute or unmute remote stream"><i data-lucide="volume-2"></i></button>
+                  <input id="volWatch" class="vol-slider" type="range" min="0" max="1" step="0.02" value="1" aria-label="Remote volume">
+                </div>
+              </div>
+              <div class="transport-right">
+                <button id="btnWatchCc" class="btn secondary compact hidden" type="button" aria-label="Toggle remote subtitles"><i data-lucide="captions"></i><span>Subtitles</span></button>
+                <button id="btnWatchPip" class="btn icon-btn ghost" type="button" aria-label="Remote picture in picture"><i data-lucide="picture-in-picture-2"></i></button>
+                <button id="btnWatchFs" class="btn icon-btn ghost" type="button" aria-label="Remote fullscreen"><i data-lucide="maximize"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Up Next Strip Below Stage -->
+      <section class="upnext-card" id="upNextStrip" aria-label="Up next queue">
+        <div class="upnext-head">
+          <div class="upnext-title-row">
+            <h2>Up next</h2>
+            <span id="playlistCount" class="count-chip">0</span>
+          </div>
+          <div class="upnext-actions">
+            <button id="btnLoop" class="btn icon-btn ghost compact" type="button" title="Loop off" aria-label="Toggle loop mode"><i data-lucide="repeat"></i></button>
+            <button id="btnShuffle" class="btn icon-btn ghost compact" type="button" title="Shuffle off" aria-label="Toggle shuffle mode"><i data-lucide="shuffle"></i></button>
+            <button id="btnClearPlaylist" class="btn ghost compact" type="button" aria-label="Clear queue">Clear</button>
+          </div>
+        </div>
+
+        <div id="playlistStrip" class="upnext-rail" role="list"></div>
+      </section>
+    </main>
+
+    <!-- Right Collapsible 320px Side Panel (Viewers above Chat, No Tabs) -->
+    <aside id="sidePanel" class="side-panel" aria-label="Viewers and chat">
+      <!-- Collapsed Icon Rail (visible below 1100px or when collapsed) -->
+      <div class="rail-icons">
+        <button id="railViewersBtn" class="btn icon-btn ghost" type="button" title="Show viewers" aria-label="Show viewers panel"><i data-lucide="users"></i></button>
+        <button id="railChatBtn" class="btn icon-btn ghost" type="button" title="Show chat" aria-label="Show chat panel"><i data-lucide="message-square"></i></button>
+        <button id="railExpandBtn" class="btn icon-btn ghost" type="button" title="Expand panel" aria-label="Expand side panel"><i data-lucide="panel-right-open"></i></button>
+      </div>
+
+      <div class="side-content">
+        <!-- Top: Viewers -->
+        <section class="side-section viewers-section" aria-label="Viewers">
+          <div class="side-sec-head">
+            <div class="sec-title-wrap">
+              <h3>Viewers</h3>
+              <span id="viewerTabBadge" class="count-chip">0</span>
+            </div>
+            <div class="sec-head-actions">
+              <button id="btnBecomeHost2" class="btn ghost compact" type="button" title="Take host control" aria-label="Make me host"><i data-lucide="crown"></i></button>
+              <button id="btnKickAll" class="btn ghost compact danger-txt" type="button" title="Remove all viewers" aria-label="Remove all viewers"><i data-lucide="user-x"></i></button>
+              <button id="btnCollapseSide" class="btn icon-btn ghost compact" type="button" title="Collapse side panel" aria-label="Collapse side panel"><i data-lucide="panel-right-close"></i></button>
+            </div>
+          </div>
+
+          <div id="viewersEmpty" class="panel-empty">Send the invite link so viewers can join your room.</div>
+          <div id="viewersList" class="viewers-list"></div>
+        </section>
+
+        <!-- Bottom: Chat -->
+        <section class="side-section chat-section" aria-label="Room chat">
+          <div class="side-sec-head">
+            <div class="sec-title-wrap">
+              <h3>Chat</h3>
+              <span id="adminChatBadge" class="count-chip accent-chip hidden">0</span>
+            </div>
+            <button id="btnClearAdminChat" class="btn ghost compact" type="button" aria-label="Clear chat messages">Clear</button>
+          </div>
+
+          <div id="adminChatDisabledBox" class="chat-paused-note hidden">
+            <span>Guest chat is turned off</span>
+            <button id="btnQuickEnableChat" class="btn secondary compact" type="button">Turn on</button>
+          </div>
+
+          <div id="chatEmptyHint" class="panel-empty">Messages from everyone in the room appear here.</div>
+          <div id="adminChatList" class="chat-list"></div>
+
+          <div class="react-bar" aria-label="Send reaction">
+            <button class="btn icon-btn ghost compact admin-react-btn" data-emoji="❤️" type="button" aria-label="Send heart reaction"><i data-lucide="heart"></i></button>
+            <button class="btn icon-btn ghost compact admin-react-btn" data-emoji="😂" type="button" aria-label="Send laugh reaction"><i data-lucide="smile"></i></button>
+            <button class="btn icon-btn ghost compact admin-react-btn" data-emoji="🔥" type="button" aria-label="Send fire reaction"><i data-lucide="flame"></i></button>
+            <button class="btn icon-btn ghost compact admin-react-btn" data-emoji="👏" type="button" aria-label="Send clap reaction"><i data-lucide="thumbs-up"></i></button>
+            <button class="btn icon-btn ghost compact admin-react-btn" data-emoji="😮" type="button" aria-label="Send wow reaction"><i data-lucide="sparkles"></i></button>
+          </div>
+
+          <form id="adminChatForm" class="chat-input-form">
+            <input id="txtAdminChatName" type="text" maxlength="24" value="Host" placeholder="Name" aria-label="Chat display name">
+            <input id="adminChatInput" type="text" maxlength="200" placeholder="Send a message..." autocomplete="off" aria-label="Chat message">
+            <button class="btn secondary" type="submit" aria-label="Send chat message"><i data-lucide="send"></i></button>
+          </form>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Settings Slide-Over Drawer -->
+  <div id="settingsBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="settingsDrawer" class="settings-drawer hidden" role="dialog" aria-modal="true" aria-labelledby="settingsDrawerTitle">
+    <div class="drawer-head">
+      <h2 id="settingsDrawerTitle">Settings</h2>
+      <button id="btnCloseSettings" class="btn icon-btn ghost" type="button" aria-label="Close settings"><i data-lucide="x"></i></button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <h3>Quality presets</h3>
+        <div class="segmented" id="presetSeg" role="radiogroup" aria-label="Streaming quality preset">
+          <button type="button" data-preset="low">Low (360p)</button>
+          <button type="button" data-preset="balanced">Balanced (540p)</button>
+          <button type="button" data-preset="high">High (720p)</button>
+        </div>
+        <select id="selPreset" class="hidden" aria-label="Quality preset selector">
+          <option value="low">Low</option>
+          <option value="balanced">Balanced</option>
+          <option value="high">High</option>
+          <option value="custom">Custom</option>
+        </select>
+        <div id="customPresetNote" class="hint-txt hidden">Using custom encoding values below.</div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Room and host rules</h3>
+        <div class="segmented" id="hostPolicySeg" role="radiogroup" aria-label="Host control policy">
+          <button type="button" data-policy="first_joiner">First viewer</button>
+          <button type="button" data-policy="admin">Only me</button>
+          <button type="button" data-policy="manual">Manual</button>
+        </div>
+        <div class="btn-row">
+          <button id="btnReleaseHost" class="btn secondary" type="button">Release host</button>
+          <button id="btnDrawerBecomeHost" class="btn secondary" type="button">Make me host</button>
+        </div>
+        <label class="switch-row"><span>Allow anyone to play, pause, and seek</span><input id="chkEveryoneControl" type="checkbox"></label>
+        <label class="switch-row"><span>Pause playback when host leaves</span><input id="chkPauseOnHostDc" type="checkbox"></label>
+        <label class="switch-row"><span>Lock room to new viewers</span><input id="chkRoomLock" type="checkbox"></label>
+        <label class="switch-row"><span>Enable room chat and reactions</span><input id="chkChatEnabled" type="checkbox"></label>
+        <label class="field inline-field">
+          <span>Max viewers</span>
+          <input id="numMaxViewers" type="number" min="1" max="50" value="12">
+        </label>
+      </div>
+
+      <div class="drawer-section">
+        <h3>App preferences</h3>
+        <label class="switch-row"><span>Keep streaming in tray when closed</span><input id="cfgMinimizeTray" type="checkbox"></label>
+        <label class="switch-row"><span>Notify when a viewer joins</span><input id="cfgNotifyJoin" type="checkbox"></label>
+        <label class="switch-row"><span>Start automatically with Windows</span><input id="cfgAutostart" type="checkbox"></label>
+        <label class="switch-row"><span>Rewind to start when room empties</span><input id="cfgResetGuestsLeave" type="checkbox"></label>
+        <div class="field">
+          <span>Schedule stream start</span>
+          <div class="inline-row">
+            <input id="dtSchedule" type="datetime-local" aria-label="Schedule start date and time">
+            <button id="btnSetSchedule" class="btn secondary" type="button">Set time</button>
+            <button id="btnClearSchedule" class="btn ghost compact" type="button" aria-label="Clear schedule"><i data-lucide="x"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <details class="adv-accordion" id="settingsAdvDetails">
+        <summary>Advanced</summary>
+        <div class="adv-accordion-body">
+          <h4>Encoding overrides</h4>
+          <div class="grid-two">
+            <label class="field"><span>Max width</span><input id="cfgWidth" type="number" min="320" max="3840"></label>
+            <label class="field"><span>Max height</span><input id="cfgHeight" type="number" min="240" max="2160"></label>
+            <label class="field"><span>Max FPS</span><input id="cfgFps" type="number" min="10" max="60"></label>
+            <label class="field"><span>Target bitrate (bps)</span><input id="cfgTargetBr" type="number" step="100000" min="300000" max="25000000"></label>
+            <label class="field"><span>Bitrate cap (bps)</span><input id="cfgCapBr" type="number" step="100000" min="300000" max="25000000"></label>
+            <label class="field"><span>Late drop (s)</span><input id="cfgLateDrop" type="number" step="0.02" min="0.03" max="2.0"></label>
+          </div>
+          <label class="switch-row"><span>Prefer H.264 codec</span><input id="cfgUseH264" type="checkbox"></label>
+          <label class="switch-row">
+            <span>Hardware GPU acceleration</span>
+            <input id="cfgUseGpu" type="checkbox">
+          </label>
+          <div id="gpuStatusBadge" class="hint-txt">Checking GPU hardware</div>
+
+          <div class="divider"></div>
+          <h4>Network and port</h4>
+          <div class="grid-two">
+            <label class="field">
+              <span>Stream port <span class="restart-badge">Restart required</span></span>
+              <input id="cfgPort" type="number" min="1" max="65535">
+            </label>
+            <label class="field">
+              <span>Bind address <span class="restart-badge">Restart required</span></span>
+              <input id="cfgBind" type="text">
+            </label>
+          </div>
+          <label class="field">
+            <span>Manual hostname override</span>
+            <div class="inline-row">
+              <input id="txtManualHost" type="text" placeholder="e.g. mypc.local">
+              <button id="btnSaveNetHost" class="btn secondary" type="button">Apply host</button>
+            </div>
+          </label>
+          <label class="switch-row">
+            <span>Allow LAN admin access <span class="restart-badge">Restart required</span></span>
+            <input id="cfgRemoteAdmin" type="checkbox">
+          </label>
+
+          <div class="btn-row">
+            <button id="btnOpenData" class="btn secondary" type="button">Open data folder</button>
+            <button id="btnOpenLogs" class="btn secondary" type="button">Open logs folder</button>
+          </div>
+
+          <div class="divider"></div>
+          <h4>Stream telemetry</h4>
+          <div class="stats-grid">
+            <div class="stat"><span class="stat-lbl">CPU</span><strong id="stCpu">0%</strong></div>
+            <div class="stat"><span class="stat-lbl">Memory</span><strong id="stRam">0 MB</strong></div>
+            <div class="stat"><span class="stat-lbl">Bitrate</span><strong id="stBitrate">0 kbps</strong></div>
+            <div class="stat"><span class="stat-lbl">FPS</span><strong id="stFps">0</strong></div>
+            <div class="stat"><span class="stat-lbl">Dropped</span><strong id="stDropped">0</strong></div>
+            <div class="stat"><span class="stat-lbl">Uptime</span><strong id="stUptime">0:00</strong></div>
+          </div>
+          <canvas id="sparkline" width="380" height="72" aria-label="Stream bitrate and CPU history"></canvas>
+
+          <details class="adv-accordion nested-acc">
+            <summary>Firewall netsh commands</summary>
+            <pre id="netshCmds" class="code-box"></pre>
+          </details>
+
+          <details class="adv-accordion nested-acc">
+            <summary>Recent logs</summary>
+            <div id="logList" class="log-list"></div>
+          </details>
+        </div>
+      </details>
+    </div>
+
+    <div class="drawer-foot">
+      <button id="btnSaveConfig" class="btn secondary full-w" type="button">Save changes</button>
+    </div>
+  </aside>
+
+  <!-- Fullscreen QR Only White Screen -->
+  <div id="qrModal" class="qr-fullscreen-modal hidden" role="dialog" aria-modal="true" aria-label="Fullscreen QR code">
+    <button id="btnCloseQrModal" class="qr-fs-close" type="button" aria-label="Close fullscreen QR"><i data-lucide="x"></i></button>
+    <img id="qrModalImg" alt="Fullscreen invite QR code" width="360" height="360">
+  </div>
+
+  <!-- Join a Stream Modal (File -> Join a stream...) -->
+  <div id="watchModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="watchModalTitle">
+    <div class="modal-card small-modal">
+      <div class="popover-head">
+        <h3 id="watchModalTitle">Join a stream</h3>
+        <button id="btnCloseWatchModal" class="btn icon-btn ghost compact" type="button" aria-label="Close join stream dialog"><i data-lucide="x"></i></button>
+      </div>
+      <form id="watchConnectForm" class="stack-form">
+        <label class="field">
+          <span>Stream link or IP:port</span>
+          <input id="txtRemoteUrl" type="text" placeholder="http://192.168.1.42:8080/ or 192.168.1.42:8080" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Room PIN (optional)</span>
+          <input id="txtRemotePin" type="password" inputmode="numeric" maxlength="16" placeholder="Leave blank if none" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Your name</span>
+          <input id="txtRemoteNick" type="text" maxlength="32" placeholder="Desktop">
+        </label>
+        <div id="recentStreamsWrap" class="recent-chips-wrap hidden">
+          <span class="field-lbl">Recent streams</span>
+          <div id="recentStreamsRow" class="chip-list"></div>
+        </div>
+        <div class="btn-row end-row">
+          <button id="btnRemoteDisconnect" class="btn secondary danger-txt hidden" type="button">Disconnect</button>
+          <button id="btnRemoteConnect" class="btn secondary" type="submit">Join stream</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add from Link Modal (Downloader) -->
+  <div id="downloadModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="downloadModalTitle">
+    <div class="modal-card dl-modal-card">
+      <div class="popover-head">
+        <div>
+          <h3 id="downloadModalTitle">Add from link</h3>
+          <p class="hint-txt">Download video or audio from YouTube, direct media files, or web pages.</p>
+        </div>
+        <button id="btnCloseDownloadModal" class="btn icon-btn ghost compact" type="button" aria-label="Close add from link dialog"><i data-lucide="x"></i></button>
+      </div>
+
+      <form id="downloadProbeForm" class="inline-row">
+        <input id="txtDownloadUrl" type="text" placeholder="Paste any video or audio URL..." autocomplete="off" aria-label="Media URL">
+        <button id="btnProbeDownload" class="btn secondary" type="submit">Fetch media</button>
+      </form>
+
+      <div id="downloadOptionsBox" class="dl-options hidden">
+        <div class="dl-preview">
+          <img id="dlThumb" class="dl-thumb hidden" alt="">
+          <div class="dl-preview-info">
+            <div id="dlTitle" class="dl-title"></div>
+            <div id="dlMeta" class="hint-txt"></div>
+          </div>
+        </div>
+
+        <div class="segmented dl-mode-seg" id="dlModeSeg" role="radiogroup" aria-label="Download mode">
+          <button type="button" class="active" data-dl-mode="video">Video and audio</button>
+          <button type="button" data-dl-mode="audio">Audio only</button>
+        </div>
+
+        <label class="field">
+          <span>Quality and format</span>
+          <select id="selDlQuality" aria-label="Quality and format"></select>
+        </label>
+
+        <div class="dl-folder-row">
+          <span class="hint-txt">Save folder: <code id="lblDlFolder" class="mono"></code></span>
+          <button id="btnPickDlFolder" class="btn secondary compact" type="button">Change folder</button>
+        </div>
+
+        <button id="btnStartDownload" class="btn secondary full-w" type="button">Download media</button>
+      </div>
+
+      <div id="downloadJobsWrap" class="dl-jobs-wrap hidden">
+        <span class="field-lbl">Downloads</span>
+        <div id="downloadJobsList" class="dl-jobs-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Browse Library Modal (File -> Browse library...) -->
+  <div id="libraryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="libraryModalTitle">
+    <div class="modal-card dl-modal-card">
+      <div class="popover-head">
+        <h3 id="libraryModalTitle">Library</h3>
+        <button id="btnCloseLibraryModal" class="btn icon-btn ghost compact" type="button" aria-label="Close library"><i data-lucide="x"></i></button>
+      </div>
+      <div class="inline-row">
+        <input id="txtLibSearch" type="search" placeholder="Search folders and recent media..." aria-label="Search library">
+        <button id="btnAddFolderLib" class="btn secondary" type="button"><i data-lucide="folder-plus"></i><span>Add folder</span></button>
+      </div>
+      <div id="libraryRoots" class="chip-list"></div>
+      <div id="libraryEmpty" class="panel-empty">Add a video or music folder for quick playback.</div>
+      <div id="libraryGrid" class="recent-grid modal-grid"></div>
+    </div>
+  </div>
+
+  <!-- Rename Viewer Modal -->
+  <div id="renameModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
+    <form id="renameForm" class="modal-card small-modal">
+      <div class="popover-head">
+        <h3 id="renameModalTitle">Rename viewer</h3>
+        <button id="btnCancelRename" class="btn icon-btn ghost compact" type="button" aria-label="Cancel rename"><i data-lucide="x"></i></button>
+      </div>
+      <label class="field">
+        <span>Display name</span>
+        <input id="renameInput" type="text" maxlength="32" placeholder="Viewer name" autocomplete="off">
+      </label>
+      <div class="btn-row end-row">
+        <button class="btn secondary" type="submit">Save name</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- First-Run Welcome Modal (hidden by default) -->
+  <div id="welcomeModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="modal-card small-modal">
+      <h3 id="welcomeTitle">Welcome to VYROX</h3>
+      <p class="hint-txt">Open any file to start streaming, invite viewers from the top bar, or join a friend from File.</p>
+      <div class="welcome-qr-row">
+        <img id="welcomeQr" alt="Share QR code" width="128" height="128">
+        <div class="welcome-qr-info">
+          <div id="welcomeUrl" class="code-box mono"></div>
+          <div id="welcomeFwText" class="hint-txt"></div>
+          <button id="btnWelcomeFixFw" class="btn secondary compact" type="button">Allow in firewall</button>
+        </div>
+      </div>
+      <div class="btn-row end-row">
+        <button id="btnWelcomeDone" class="btn secondary" type="button">Start watching</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette (Ctrl+K) -->
+  <div id="cmdModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="modal-card cmd-card">
+      <div class="cmd-search-row">
+        <i data-lucide="search"></i>
+        <input id="cmdInput" type="text" placeholder="Type a command..." autocomplete="off" aria-label="Search commands">
+      </div>
+      <div id="cmdList" class="cmd-list" role="listbox" aria-label="Commands"></div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="/static/admin/lucide.min.js"></script>
+  <script src="/static/admin/admin.js"></script>
+</body>
+</html>

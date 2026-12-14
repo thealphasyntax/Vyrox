@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <title>VYROX — Watch Together</title>
+  <link rel="icon" type="image/png" href="/static/viewer/logo.png">
+  <link rel="stylesheet" href="/static/viewer/viewer.css">
+</head>
+<body>
+  <div id="stage">
+    <video id="v" autoplay playsinline></video>
+    <div id="tap"></div>
+    <div id="audioCard" class="hidden">
+      <div class="audio-icon"><i data-lucide="music"></i></div>
+      <div id="audioTitle" class="audio-title"></div>
+      <div class="audio-sub">Audio Stream</div>
+    </div>
+    <div id="lobby" class="hidden">
+      <div class="lobby-ring"></div>
+      <div id="lobbyMsg" class="lobby-msg">Waiting for the host to start…</div>
+      <div id="lobbySub" class="lobby-sub"></div>
+    </div>
+    <div id="reactionsLayer" aria-hidden="true"></div>
+    <div id="subs" class="hidden" aria-live="polite"></div>
+    <div id="flash"></div>
+    <button id="bigplay" aria-label="Play or pause"><i data-lucide="play"></i></button>
+
+    <div id="top">
+      <b id="role">VIEWER</b>
+      <span id="openCtrlBadge" class="badge hidden">OPEN CONTROLS</span>
+      <span id="title" class="now-title"></span>
+      <span class="top-spacer"></span>
+      <button id="nickBtn" class="chip-btn" type="button" title="Change nickname"><i data-lucide="user"></i> <span id="nickText">Guest</span></button>
+      <span id="viewers"><i data-lucide="users"></i> 1</span>
+    </div>
+
+    <div id="chatDrawer" class="hidden">
+      <div class="chat-head">
+        <span>Room Chat</span>
+        <button id="chatClose" class="icon-mini" type="button" aria-label="Close chat"><i data-lucide="x"></i></button>
+      </div>
+      <div id="chatList" class="chat-list"></div>
+      <div class="react-row">
+        <button class="react-btn" data-emoji="❤️" type="button">❤️</button>
+        <button class="react-btn" data-emoji="😂" type="button">😂</button>
+        <button class="react-btn" data-emoji="🔥" type="button">🔥</button>
+        <button class="react-btn" data-emoji="👏" type="button">👏</button>
+        <button class="react-btn" data-emoji="😮" type="button">😮</button>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" maxlength="200" placeholder="Say something…" autocomplete="off">
+        <button type="submit">Send</button>
+      </form>
+    </div>
+
+    <div id="bar">
+      <div id="seekrow">
+        <span id="cur">0:00</span>
+        <input id="seek" class="rng" type="range" min="0" max="100" step="0.1" value="0" disabled>
+        <span id="dur">0:00</span>
+      </div>
+      <div id="btns">
+        <button class="b" id="pp" aria-label="Play or pause"><i data-lucide="play"></i></button>
+        <button class="b small" id="back" aria-label="Back 10 seconds"><i data-lucide="rotate-ccw"></i>10</button>
+        <button class="b small" id="fwd" aria-label="Forward 10 seconds">10<i data-lucide="rotate-cw"></i></button>
+        <button class="b" id="mute" aria-label="Mute"><i data-lucide="volume-2"></i></button>
+        <input id="vol" class="rng" type="range" min="0" max="1" step="0.05" value="1">
+        <span class="grow"></span>
+        <button class="b small hidden" id="chatToggle" title="Chat & reactions" aria-label="Chat"><i data-lucide="message-square"></i></button>
+        <button class="b small hidden" id="cc" title="Toggle subtitles" aria-label="Subtitles">CC</button>
+        <button class="b" id="pip" title="Picture in picture" aria-label="Picture in picture"><i data-lucide="picture-in-picture-2"></i></button>
+        <button class="b" id="fs" title="Fullscreen" aria-label="Fullscreen"><i data-lucide="maximize"></i></button>
+      </div>
+    </div>
+
+    <div id="spin"><div class="ring"></div><div>Connecting…</div></div>
+    <div id="toast"></div>
+
+    <div id="ov">
+      <div class="ov-card">
+        <div class="ov-logo-wrap">
+          <img class="ov-logo" src="/static/viewer/logo.png" alt="" width="60" height="60">
+        </div>
+        <div class="ov-brand-wrap">
+          <div class="ov-brand">VYROX</div>
+          <div class="ov-sub">Watch Together Room</div>
+        </div>
+        <div id="ovmsg">Ready to watch?</div>
+        <div id="ovErr" class="ov-err hidden"></div>
+        <div id="pinRow" class="ov-field hidden">
+          <label for="pinInput">Room PIN</label>
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="16" placeholder="Enter room PIN" autocomplete="off">
+        </div>
+        <div id="nickRow" class="ov-field">
+          <label for="nickInput">Your Name (optional)</label>
+          <input id="nickInput" type="text" maxlength="32" placeholder="Guest name" autocomplete="nickname">
+        </div>
+        <button id="ovbtn" type="button"><i data-lucide="play"></i> Join Stream</button>
+      </div>
+    </div>
+
+    <div id="nickModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="nickModalTitle">
+      <form id="nickForm" class="ov-card nick-card">
+        <div id="nickModalTitle" class="nick-title">Change Nickname</div>
+        <div class="ov-field">
+          <label for="nickModalInput">Display Name</label>
+          <input id="nickModalInput" type="text" maxlength="32" placeholder="Your nickname" autocomplete="nickname">
+        </div>
+        <div class="nick-actions">
+          <button id="nickCancelBtn" class="btn-sec" type="button">Cancel</button>
+          <button id="nickSaveBtn" class="btn-pri" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script src="/static/viewer/lucide.min.js"></script>
+  <script src="/static/viewer/viewer.js"></script>
+</body>
+</html>
